@@ -1,18 +1,454 @@
+:root {
+  --bg: #0C0B0E;
+  --surface: #171413;
+  --surface-2: #241F1C;
+  --border: rgba(232, 220, 196, 0.14);
+  --text: #E8DCC4;
+  --text-muted: #9A8F80;
+  --accent: #C9A24B;
+  --accent-hover: #D8B565;
+  --accent-text: #110E0A;
+  --drink-color: #B3202A;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Override Bootstrap 5.3 theme tokens */
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--text-muted);
+  --bs-border-color: var(--border);
+  --bs-tertiary-bg: var(--surface-2);
+  --bs-card-bg: var(--surface);
+  --bs-card-border-color: var(--border);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--border);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-    margin: 0;
-    background-color: #f8f9fa;
-    color: #212529;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+h1, h2, .display-serif {
+  font-family: var(--font-display);
+  letter-spacing: 0.3px;
+}
+
+/* Fixed ambient radial glow driven by --drink-color */
+.ambient-glow {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+  background:
+    radial-gradient(circle at 20% 22%, color-mix(in srgb, var(--drink-color) 52%, transparent), transparent 46%),
+    radial-gradient(circle at 82% 76%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 45%);
+  filter: blur(55px);
+  transition: background 0.65s ease, opacity 0.4s ease;
+}
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Glassmorphic Speakeasy Navbar & Footer */
+.speakeasy-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+.speakeasy-navbar .navbar-brand {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.speakeasy-navbar .navbar-brand:hover {
+  color: var(--accent);
+}
+
+.speakeasy-navbar .nav-link {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.speakeasy-navbar .nav-link:hover {
+  color: var(--text);
+}
+
+.speakeasy-navbar .nav-link.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.speakeasy-footer {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* Surface, Card & Panel Styling */
+.surface-panel {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--surface-2) 68%, transparent), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.bg-light {
+  background-color: var(--surface-2) !important;
+  color: var(--text) !important;
 }
 
 .card {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  --card-color: var(--accent);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--surface-2) 72%, transparent), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
 }
 
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+  transform: scale(1.02) translateY(-3px);
+  border-color: color-mix(in srgb, var(--card-color) 82%, white 10%);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.45),
+    0 0 24px color-mix(in srgb, var(--card-color) 30%, transparent);
+}
+
+/* Staggered card entrance (transform + opacity only) */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-stagger {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Buttons — Brass Gold primary */
+.btn-dark {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  transition: transform 0.15s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-text);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.btn-dark:disabled {
+  background-color: color-mix(in srgb, var(--accent) 55%, var(--surface));
+  border-color: transparent;
+  color: var(--accent-text);
+}
+
+.btn-outline-dark {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-outline-dark:hover,
+.btn-outline-dark:focus {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-outline-secondary {
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--surface-2);
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.btn-outline-danger {
+  color: #f08a8a;
+  border-color: rgba(240, 138, 138, 0.45);
+}
+
+.btn-outline-danger:hover {
+  background-color: #b3202a;
+  border-color: #b3202a;
+  color: #fff;
+}
+
+/* Forms & Inputs */
+.form-control,
+.form-select {
+  background-color: #121011;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #151214;
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.form-select option {
+  background-color: #171413;
+  color: var(--text);
+}
+
+.form-check-input {
+  background-color: #121011;
+  border-color: rgba(232, 220, 196, 0.3);
+}
+
+.form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Tables & Alerts */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--border);
 }
 
 .table th {
-    font-weight: 600;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.alert-danger {
+  background-color: rgba(179, 32, 42, 0.18);
+  border: 1px solid rgba(240, 138, 138, 0.4);
+  color: #ffd5d5;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Refined desktop width & compact cocktail cards */
+.container {
+  max-width: 1080px;
+}
+
+.drink-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: 150px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--card-color) 36%, #121010), #0e0c0d);
+}
+
+.drink-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.card:hover .drink-media img {
+  transform: scale(1.05);
+}
+
+.drink-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(12, 11, 14, 0.72) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+.drink-color-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: rgba(12, 11, 14, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.drink-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ing-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.swatch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* SVG Pouring Glass Animations */
+@keyframes waveSlide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-120px); }
+}
+
+.glass-wave-path {
+  animation: waveSlide 2.6s linear infinite;
+}
+
+.glass-liquid-fill {
+  transition: fill 0.6s ease;
+}
+
+.glass-pour-stream {
+  opacity: 0;
+  transition: opacity 0.2s ease, stroke 0.25s ease;
+}
+
+.glass-pour-stream.pouring {
+  opacity: 0.92;
+}
+
+.pour-vessel {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 158px 50px;
+  transform: translate(22px, -8px) rotate(10deg);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.pour-vessel.pouring {
+  opacity: 1;
+  transform: translate(0, 0) rotate(-52deg);
+}
+
+.pour-garnish {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 120px 66px;
+  transform: translateY(-28px) rotate(-18deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.pour-garnish.pouring {
+  opacity: 1;
+  transform: translateY(14px) rotate(14deg);
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translateY(-95px); opacity: 0; }
+}
+
+.glass-bubble {
+  animation: bubbleRise 2.2s ease-in infinite;
+}
+
+.glass-stage-glow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(36px);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: background 0.5s ease;
+}
+
+/* Respect user reduced-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
