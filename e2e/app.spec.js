@@ -3,17 +3,17 @@ import { test, expect } from '@playwright/test'
 test('lists cocktails and filters by ingredient and category', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Cocktails' })).toBeVisible()
-    await expect(page.getByText('Negroni')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Negroni' })).toBeVisible()
 
     const search = page.getByPlaceholder('Search by name or ingredient')
     await search.fill('Campari')
-    await expect(page.getByText('Negroni')).toBeVisible()
-    await expect(page.getByText('Gin Sour')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Negroni' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Gin Sour' })).toHaveCount(0)
 
     await search.fill('')
     await page.getByLabel('Filter by category').selectOption('Sour')
-    await expect(page.getByText('Gin Sour')).toBeVisible()
-    await expect(page.getByText('Negroni')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Gin Sour' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Negroni' })).toHaveCount(0)
 })
 
 test('saves cabinet ingredients and pre-fills suggestions', async ({ page }) => {
@@ -48,7 +48,7 @@ test('creates, edits, and deletes a cocktail end-to-end', async ({ page }) => {
     await page.goto('/cocktails/new')
     await page.getByLabel('Name *').fill(uniqueName)
     await page.getByLabel('Category').fill('Test')
-    await page.getByLabel('Glass').fill('Coupe')
+    await page.getByLabel('Glass', { exact: true }).fill('Coupe')
     await page.getByLabel('Instructions *').fill('Shake with ice and strain.')
     await page.locator('select').first().selectOption({ label: 'Gin' })
     await page.getByPlaceholder('Amount').first().fill('50')

@@ -42,22 +42,25 @@ const UNIT_MAP = {
 
 export function guessIngredientKind(name = '') {
     const lower = name.toLowerCase()
-    if (/(gin|vodka|rum|tequila|mezcal|whiskey|whisky|bourbon|rye|brandy|cognac|scotch)/.test(lower)) {
-        return 'base'
-    }
-    if (/(vermouth|liqueur|triple sec|cointreau|campari|aperol|kahlua|amaro|chartreuse|curacao|curaçao|midori|baileys)/.test(lower)) {
+    if (/(vermouth|liqueur|triple sec|cointreau|campari|aperol|kahlua|amaro|chartreuse|curacao|curaçao|midori|baileys|schnapps)/.test(lower)) {
         return 'liqueur'
     }
-    if (/(juice|lemon|lime|grapefruit|pineapple|cranberry|orange)/.test(lower) && !/(twist|wedge|slice|peel)/.test(lower)) {
+    if (/(ginger beer|ginger ale|soda|tonic|champagne|prosecco|coca-cola|cola|coconut milk|cream|milk|water|lemonade|coffee|espresso)/.test(lower)) {
+        return 'mixer'
+    }
+    if (/\b(gin|vodka|rum|tequila|mezcal|whiskey|whisky|bourbon|rye|brandy|cognac|scotch)\b/.test(lower)) {
+        return 'base'
+    }
+    if (/bitter/.test(lower)) {
+        return 'bitter'
+    }
+    if (/(juice|lemon|lime|grapefruit|pineapple|cranberry|orange|tomato)/.test(lower) && !/(twist|wedge|slice|peel)/.test(lower)) {
         return 'juice'
     }
     if (/(syrup|sugar|honey|agave|grenadine)/.test(lower)) {
         return 'syrup'
     }
-    if (/bitter/.test(lower)) {
-        return 'bitter'
-    }
-    if (/(mint|cherry|olive|twist|wedge|slice|peel|salt|rim|egg|rosemary|cinnamon)/.test(lower)) {
+    if (/(mint|cherry|olive|twist|wedge|slice|peel|salt|rim|egg|rosemary|cinnamon|celery|ice)/.test(lower)) {
         return 'garnish'
     }
     return 'other'
@@ -140,7 +143,7 @@ function inferCategory(fullText, items) {
     if (/sour|lemon|lime/.test(lower) && items.some((i) => i.kind === 'juice')) return 'Sour'
     if (/soda|tonic|mint|spritz|mojito/.test(lower)) return 'Refreshing'
     if (/vermouth|bitter|old fashioned|negroni|manhattan|martini/.test(lower)) return 'Classic'
-    return 'Cocktail'
+    return 'Signature'
 }
 
 export function parseRecipeText(rawText) {

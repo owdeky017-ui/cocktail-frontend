@@ -6,21 +6,24 @@ const UNIT_ML_ESTIMATE = {
     oz: 29.57,
     tbsp: 14.79,
     tsp: 4.93,
-    dash: 4,
-    piece: 12,
+    dash: 1,
+    pinch: 0,
+    piece: 0,
 }
 
 const GLASS_BOUNDS = {
-    rocks: { top: 72, bottom: 234, capacity: 160, label: 'Rocks Glass' },
-    coupe: { top: 78, bottom: 155, capacity: 130, label: 'Coupe Glass' },
-    highball: { top: 44, bottom: 248, capacity: 210, label: 'Highball Glass' },
-    martini: { top: 72, bottom: 162, capacity: 120, label: 'Martini Glass' },
+    rocks: { top: 72, bottom: 234, capacity: 270, label: 'Rocks Glass' },
+    coupe: { top: 78, bottom: 155, capacity: 160, label: 'Coupe Glass' },
+    highball: { top: 44, bottom: 248, capacity: 320, label: 'Highball Glass' },
+    martini: { top: 72, bottom: 162, capacity: 150, label: 'Cocktail Glass' },
 }
+
+const LIQUID_KINDS = new Set(['base', 'liqueur', 'sparkling', 'juice', 'syrup', 'mixer', 'dairy'])
 
 function resolveGlassType(glassName = '') {
     const lower = (glassName || '').toLowerCase()
-    if (lower.includes('martini')) return 'martini'
-    if (lower.includes('coupe') || lower.includes('cocktail')) return 'coupe'
+    if (lower.includes('martini') || lower.includes('cocktail')) return 'martini'
+    if (lower.includes('coupe')) return 'coupe'
     if (
         lower.includes('highball') ||
         lower.includes('collins') ||
@@ -34,22 +37,58 @@ function resolveGlassType(glassName = '') {
     return 'rocks'
 }
 
-function resolveVesselType(kind = 'other') {
-    if (kind === 'garnish') return 'garnish'
-    if (kind === 'bitter') return 'dasher'
-    if (kind === 'juice' || kind === 'other') return 'jigger'
+function resolveVesselType(kind = 'other', name = '') {
+    const lower = name.toLowerCase()
+    if (lower.includes('tabasco') || lower.includes('worcestershire') || kind === 'bitter') {
+        return 'dasher'
+    }
+    if (lower.includes('egg') || kind === 'juice') {
+        return 'jigger'
+    }
+    if (kind === 'garnish' || kind === 'seasoning' || lower.includes('ice')) {
+        return 'garnish'
+    }
     return 'bottle'
+}
+
+function resolveGarnishShape(name = '') {
+    const lower = name.toLowerCase()
+    if (lower.includes('mint')) return 'mint'
+    if (lower.includes('cherry')) return 'cherry'
+    if (lower.includes('olive')) return 'olive'
+    if (lower.includes('ice')) return 'ice'
+    if (lower.includes('celery')) return 'celery'
+    if (
+        lower.includes('salt') ||
+        lower.includes('sugar') ||
+        lower.includes('pepper') ||
+        lower.includes('nutmeg') ||
+        lower.includes('cinnamon')
+    ) {
+        return 'sprinkle'
+    }
+    if (lower.includes('orange')) return 'orange'
+    if (lower.includes('lemon')) return 'lemon'
+    if (lower.includes('lime')) return 'lime'
+    return 'twist'
 }
 
 function rgbToHex([r, g, b]) {
     return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
 }
 
-function estimateMl(item) {
-    if (item.unit === 'piece' && (item.kind === 'base' || item.kind === 'liqueur' || item.kind === 'other')) {
-        return Number(item.quantity) * 35
+function estimateLiquidMl(item) {
+    const lower = (item.name || '').toLowerCase()
+    if (lower.includes('ice') || item.kind === 'garnish' || item.unit === 'pinch') {
+        return 0
     }
-    return Number(item.quantity) * (UNIT_ML_ESTIMATE[item.unit] || 1)
+    if (item.kind === 'seasoning' && item.unit !== 'dash' && item.unit !== 'ml' && item.unit !== 'tsp') {
+        return 0
+    }
+    if (item.unit === 'piece') {
+        return LIQUID_KINDS.has(item.kind) ? Number(item.quantity) * 35 : 0
+    }
+    return Number(item.quantity) * (UNIT_ML_ESTIMATE[item.unit] ?? 0)
 }
 
 function CocktailGlass({
@@ -59,6 +98,8 @@ function CocktailGlass({
     fallbackColor = '#C9A24B',
     syncAmbient = true,
     autoSequence = false,
+    showItemTags = true,
+    withIce = false,
 }) {
     const uid = useId().replace(/:/g, '')
     const glassType = resolveGlassType(glass)
@@ -67,27 +108,31 @@ function CocktailGlass({
     const allParsed = items
         .filter((item) => item && item.name && Number(item.quantity) > 0)
         .map((item) => {
-            const ml = estimateMl(item)
+            const ml = estimateLiquidMl(item)
             const visual = getIngredientVisual(item.name, item.kind)
             return { ...item, ml, hex: rgbToHex(visual.rgb), ...visual }
         })
 
     const [stepCount, setStepCount] = useState(null)
     const seqTimersRef = useRef([])
-    const fullSignature = allParsed.map((i) => `${i.name}:${i.ml.toFixed(1)}:${i.kind}`).join('|')
+    const fullSignature = allParsed.map((i) => `${i.name}:${i.quantity}:${i.unit}:${i.kind}`).join('|')
 
     const parsed = stepCount === null ? allParsed : allParsed.slice(0, stepCount)
 
     const totalMl = Math.round(parsed.reduce((sum, i) => sum + i.ml, 0))
+    const isOverflow = totalMl > bounds.capacity
+    const overflowMl = Math.max(0, totalMl - bounds.capacity)
     const hasFizz = parsed.some((i) => i.fizzy)
+    const hasSolidExtras = withIce || parsed.some((i) => i.ml === 0)
 
     let blendedColor = fallbackColor
-    if (parsed.length > 0) {
+    const liquidItems = parsed.filter((i) => i.ml > 0)
+    if (liquidItems.length > 0) {
         let weightSum = 0
         let r = 0
         let g = 0
         let b = 0
-        for (const item of parsed) {
+        for (const item of liquidItems) {
             const weight = item.ml * (item.clear ? 0.42 : 1)
             r += item.rgb[0] * weight
             g += item.rgb[1] * weight
@@ -99,7 +144,12 @@ function CocktailGlass({
         }
     }
 
-    const ratio = parsed.length === 0 ? 0 : Math.min(Math.max(totalMl / bounds.capacity, 0.16), 0.94)
+    const ratio =
+        totalMl === 0
+            ? 0
+            : isOverflow
+                ? 0.99
+                : Math.min(Math.max(totalMl / bounds.capacity, 0.16), 0.94)
     const targetY = bounds.bottom - ratio * (bounds.bottom - bounds.top)
 
     const liquidRef = useRef(null)
@@ -115,7 +165,7 @@ function CocktailGlass({
 
     const springRef = useRef({ y: bounds.bottom, vy: 0, tilt: 0, vtilt: 0 })
     const prevTotalsRef = useRef({})
-    const activeSignature = parsed.map((i) => `${i.name}:${i.ml.toFixed(1)}:${i.kind}`).join('|')
+    const activeSignature = parsed.map((i) => `${i.name}:${i.quantity}:${i.unit}:${i.kind}`).join('|')
 
     function clearSeqTimers() {
         seqTimersRef.current.forEach((t) => clearTimeout(t))
@@ -157,10 +207,10 @@ function CocktailGlass({
     }, [autoSequence, fullSignature, glassType])
 
     useEffect(() => {
-        if (syncAmbient && parsed.length > 0) {
+        if (syncAmbient && liquidItems.length > 0) {
             setAmbientDrinkColor(blendedColor)
         }
-    }, [blendedColor, parsed.length, syncAmbient])
+    }, [blendedColor, liquidItems.length, syncAmbient])
 
     useEffect(() => {
         const node = liquidRef.current
@@ -170,7 +220,7 @@ function CocktailGlass({
         let pouredItem = null
         for (const item of parsed) {
             const key = item.name
-            nextTotals[key] = (nextTotals[key] || 0) + item.ml
+            nextTotals[key] = (nextTotals[key] || 0) + Number(item.quantity)
             const prev = prevTotalsRef.current[key] || 0
             if (nextTotals[key] > prev) {
                 pouredItem = item
@@ -191,13 +241,29 @@ function CocktailGlass({
 
         let pourTimer = null
         if (!reduced && pouredItem) {
-            const vesselType = resolveVesselType(pouredItem.kind)
+            const vesselType = resolveVesselType(pouredItem.kind, pouredItem.name)
             const activeVessel = vessels[vesselType]
-            state.vtilt += (totalMl % 2 === 0 ? 1 : -1) * 2.5
+            if (pouredItem.ml > 0) {
+                state.vtilt += (totalMl % 2 === 0 ? 1 : -1) * 2.5
+            }
 
             vesselLiquidRef.current?.setAttribute('fill', pouredItem.hex)
             jiggerLiquidRef.current?.setAttribute('fill', pouredItem.hex)
             dasherLiquidRef.current?.setAttribute('fill', pouredItem.hex)
+
+            if (vesselType === 'garnish' && garnishRef.current) {
+                const shape = resolveGarnishShape(pouredItem.name)
+                const groups = garnishRef.current.querySelectorAll('[data-garnish-shape]')
+                groups.forEach((group) => {
+                    const match = group.getAttribute('data-garnish-shape') === shape
+                    group.style.display = match ? 'inline' : 'none'
+                })
+                const twistPath = garnishRef.current.querySelector('[data-twist-fill]')
+                if (twistPath) {
+                    twistPath.setAttribute('stroke', pouredItem.hex)
+                }
+            }
+
             activeVessel?.classList.add('pouring')
 
             if (pourCaptionRef.current) {
@@ -267,9 +333,15 @@ function CocktailGlass({
 
     const clipId = `clip-${glassType}-${uid}`
     const shineId = `shine-${uid}`
+    const rimStroke = isOverflow ? 'rgba(244, 138, 138, 0.88)' : 'rgba(232,220,196,0.65)'
+    const floorIceY = glassType === 'coupe' || glassType === 'martini' ? bounds.bottom - 28 : bounds.bottom - 30
+    const iceY = totalMl === 0 ? floorIceY : Math.min(floorIceY, Math.max(bounds.top + 16, Math.round(targetY + 8)))
 
     return (
-        <div className="surface-panel p-3 text-center position-relative overflow-hidden">
+        <div
+            className="surface-panel p-3 text-center position-relative overflow-hidden"
+            style={isOverflow ? { borderColor: 'rgba(244, 138, 138, 0.55)' } : undefined}
+        >
             <div
                 className="glass-stage-glow"
                 style={{
@@ -278,11 +350,18 @@ function CocktailGlass({
             />
 
             <div className="position-relative" style={{ zIndex: 1 }}>
-                <div className="d-flex justify-content-between align-items-center mb-1">
-                    <span className="small text-muted">{title}</span>
-                    <div className="d-flex align-items-center gap-2">
-                        <span className="small" style={{ color: 'var(--accent)', fontFamily: 'Consolas, monospace' }}>
-                            {totalMl} ml · {bounds.label}
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <span className="small text-muted text-truncate">{title}</span>
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span
+                            className="small"
+                            style={{
+                                color: isOverflow ? '#f48a8a' : 'var(--accent)',
+                                fontFamily: 'Consolas, monospace',
+                                fontWeight: isOverflow ? 600 : 400,
+                            }}
+                        >
+                            {totalMl} / {bounds.capacity} ml · {bounds.label}
                         </span>
                         {allParsed.length > 0 && (
                             <button
@@ -338,7 +417,7 @@ function CocktailGlass({
                         </linearGradient>
                     </defs>
 
-                    {/* 1. Spirits / Liqueur / Syrup Bottle */}
+                    {/* 1. Spirits / Liqueur / Syrup / Mixer / Sparkling Bottle */}
                     <g ref={bottleRef} className="pour-vessel">
                         <path
                             d="M154 20 L162 20 L163 34 L174 44 L174 88 Q174 93 169 93 L147 93 Q142 93 142 88 L142 44 L153 34 Z"
@@ -351,7 +430,7 @@ function CocktailGlass({
                         <rect x="153" y="14" width="10" height="6" rx="1" fill="#C9A24B" />
                     </g>
 
-                    {/* 2. Bitters Dasher Bottle */}
+                    {/* 2. Bitters / Hot Sauce Dasher Bottle */}
                     <g ref={dasherRef} className="pour-vessel">
                         <path
                             d="M156 26 L160 26 L161 39 L169 47 L169 78 Q169 83 164 83 L152 83 Q147 83 147 78 L147 47 L155 39 Z"
@@ -363,7 +442,7 @@ function CocktailGlass({
                         <rect x="156" y="17" width="4" height="9" rx="1" fill="#C9A24B" />
                     </g>
 
-                    {/* 3. Bar Jigger / Mixer Pourer */}
+                    {/* 3. Bar Jigger (Juices / Egg White) */}
                     <g ref={jiggerRef} className="pour-vessel">
                         <path
                             d="M144 30 L172 30 L164 58 L152 58 Z M152 58 L164 58 L169 80 L147 80 Z"
@@ -375,13 +454,65 @@ function CocktailGlass({
                         <path ref={jiggerLiquidRef} d="M147 36 L169 36 L164 56 L152 56 Z" fill={blendedColor} opacity="0.9" />
                     </g>
 
-                    {/* 4. Garnish Drop */}
+                    {/* 4. Dynamic Garnish / Seasoning Drop */}
                     <g ref={garnishRef} className="pour-garnish">
-                        <path d="M108 58 A14 14 0 0 1 132 58 Z" fill="#82C95E" stroke="#E8DCC4" strokeWidth="1.5" />
-                        <path d="M111 58 A11 11 0 0 1 129 58 Z" fill="#DDF2A4" opacity="0.7" />
+                        <g data-garnish-shape="lime">
+                            <path d="M108 58 A14 14 0 0 1 132 58 Z" fill="#6BBF59" stroke="#E8DCC4" strokeWidth="1.5" />
+                            <path d="M111 58 A11 11 0 0 1 129 58 Z" fill="#D5F09D" opacity="0.78" />
+                        </g>
+                        <g data-garnish-shape="lemon" style={{ display: 'none' }}>
+                            <path d="M108 58 A14 14 0 0 1 132 58 Z" fill="#E8C63A" stroke="#FFF4C2" strokeWidth="1.5" />
+                            <path d="M111 58 A11 11 0 0 1 129 58 Z" fill="#FFF099" opacity="0.82" />
+                        </g>
+                        <g data-garnish-shape="orange" style={{ display: 'none' }}>
+                            <path d="M108 58 A14 14 0 0 1 132 58 Z" fill="#E87A24" stroke="#FFE0B5" strokeWidth="1.5" />
+                            <path d="M111 58 A11 11 0 0 1 129 58 Z" fill="#FFB866" opacity="0.82" />
+                        </g>
+                        <g data-garnish-shape="mint" style={{ display: 'none' }}>
+                            <path d="M120 62 Q108 54 112 44 Q122 48 120 62 Z" fill="#4BA864" stroke="#9EE0AE" strokeWidth="1.2" />
+                            <path d="M120 62 Q132 52 128 42 Q118 48 120 62 Z" fill="#5FC279" stroke="#9EE0AE" strokeWidth="1.2" />
+                            <line x1="120" y1="62" x2="120" y2="69" stroke="#4BA864" strokeWidth="1.8" />
+                        </g>
+                        <g data-garnish-shape="cherry" style={{ display: 'none' }}>
+                            <path d="M120 49 Q124 37 132 34" fill="none" stroke="#8C6B48" strokeWidth="1.6" strokeLinecap="round" />
+                            <circle cx="120" cy="56" r="7.5" fill="#B81D38" stroke="#F08A9D" strokeWidth="1.1" />
+                            <circle cx="117.5" cy="53.5" r="2" fill="rgba(255,255,255,0.55)" />
+                        </g>
+                        <g data-garnish-shape="olive" style={{ display: 'none' }}>
+                            <line x1="106" y1="64" x2="134" y2="44" stroke="#C9A24B" strokeWidth="1.8" strokeLinecap="round" />
+                            <ellipse cx="120" cy="54" rx="8.5" ry="6.5" transform="rotate(-25 120 54)" fill="#7E9B47" stroke="#CBD99B" strokeWidth="1.1" />
+                            <circle cx="123" cy="52" r="2.2" fill="#D93B3B" />
+                        </g>
+                        <g data-garnish-shape="ice" style={{ display: 'none' }}>
+                            <rect x="111" y="45" width="18" height="18" rx="3" transform="rotate(14 120 54)" fill="rgba(218,238,248,0.45)" stroke="rgba(240,248,255,0.88)" strokeWidth="1.5" />
+                            <line x1="115" y1="49" x2="123" y2="49" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+                        </g>
+                        <g data-garnish-shape="celery" style={{ display: 'none' }}>
+                            <path d="M118 38 L124 38 L121 68 L116 68 Z" fill="#7AC75B" stroke="#C4EBAC" strokeWidth="1.1" />
+                            <circle cx="118" cy="37" r="3.5" fill="#5FA847" />
+                            <circle cx="123" cy="36" r="3.5" fill="#6BBF59" />
+                        </g>
+                        <g data-garnish-shape="sprinkle" style={{ display: 'none' }}>
+                            <circle cx="112" cy="48" r="2.1" fill="#F2EEE6" />
+                            <circle cx="120" cy="44" r="1.8" fill="#F2EEE6" />
+                            <circle cx="127" cy="49" r="2.2" fill="#F2EEE6" />
+                            <circle cx="116" cy="56" r="1.9" fill="#E8DCC4" />
+                            <circle cx="124" cy="58" r="2" fill="#F2EEE6" />
+                            <circle cx="120" cy="63" r="1.6" fill="#E8DCC4" />
+                        </g>
+                        <g data-garnish-shape="twist" style={{ display: 'none' }}>
+                            <path
+                                data-twist-fill="true"
+                                d="M110 58 C112 44, 124 44, 120 55 C116 64, 128 64, 130 50"
+                                fill="none"
+                                stroke="#E8C63A"
+                                strokeWidth="3.5"
+                                strokeLinecap="round"
+                            />
+                        </g>
                     </g>
 
-                    {/* Curved pouring stream originating right at tilted bottle/jigger spout */}
+                    {/* Curved pouring stream */}
                     <path
                         ref={streamRef}
                         className="glass-pour-stream"
@@ -392,7 +523,7 @@ function CocktailGlass({
                         strokeLinecap="round"
                     />
 
-                    {/* Glass & Liquid */}
+                    {/* Glass, Liquid & Optional Ice Cubes */}
                     <g transform="translate(0, 24)">
                         <g clipPath={`url(#${clipId})`}>
                             <g ref={liquidRef} style={{ transform: `translateY(${bounds.bottom}px)` }}>
@@ -414,6 +545,33 @@ function CocktailGlass({
                                     </g>
                                 )}
                             </g>
+
+                            {withIce && (
+                                <g opacity="0.88">
+                                    <rect
+                                        x="88"
+                                        y={iceY}
+                                        width="26"
+                                        height="26"
+                                        rx="4"
+                                        transform={`rotate(-12 101 ${iceY + 13})`}
+                                        fill="rgba(230, 244, 255, 0.28)"
+                                        stroke="rgba(240, 248, 255, 0.65)"
+                                        strokeWidth="1.4"
+                                    />
+                                    <rect
+                                        x="122"
+                                        y={iceY - 10}
+                                        width="24"
+                                        height="24"
+                                        rx="4"
+                                        transform={`rotate(16 134 ${iceY + 2})`}
+                                        fill="rgba(230, 244, 255, 0.24)"
+                                        stroke="rgba(240, 248, 255, 0.6)"
+                                        strokeWidth="1.4"
+                                    />
+                                </g>
+                            )}
                         </g>
 
                         {glassType === 'rocks' && (
@@ -421,7 +579,7 @@ function CocktailGlass({
                                 <path
                                     d="M58 68 L182 68 L172 222 Q170 236 156 236 L84 236 Q70 236 68 222 Z"
                                     fill={`url(#${shineId})`}
-                                    stroke="rgba(232,220,196,0.65)"
+                                    stroke={rimStroke}
                                     strokeWidth="2.2"
                                 />
                                 <path
@@ -438,7 +596,7 @@ function CocktailGlass({
                                 <path
                                     d="M36 74 L204 74 Q202 152 120 156 Q38 152 36 74 Z"
                                     fill={`url(#${shineId})`}
-                                    stroke="rgba(232,220,196,0.65)"
+                                    stroke={rimStroke}
                                     strokeWidth="2.2"
                                 />
                                 <line x1="120" y1="156" x2="120" y2="246" stroke="rgba(232,220,196,0.65)" strokeWidth="3" />
@@ -451,7 +609,7 @@ function CocktailGlass({
                                 <path
                                     d="M74 36 L166 36 L158 242 Q156 252 146 252 L94 252 Q84 252 82 242 Z"
                                     fill={`url(#${shineId})`}
-                                    stroke="rgba(232,220,196,0.65)"
+                                    stroke={rimStroke}
                                     strokeWidth="2.2"
                                 />
                                 <line x1="84" y1="238" x2="156" y2="238" stroke="rgba(232,220,196,0.35)" strokeWidth="1.5" />
@@ -463,7 +621,7 @@ function CocktailGlass({
                                 <path
                                     d="M32 68 L208 68 L120 164 Z"
                                     fill={`url(#${shineId})`}
-                                    stroke="rgba(232,220,196,0.65)"
+                                    stroke={rimStroke}
                                     strokeWidth="2.2"
                                     strokeLinejoin="round"
                                 />
@@ -474,9 +632,30 @@ function CocktailGlass({
                     </g>
                 </svg>
 
+                {hasSolidExtras && (
+                    <div className="text-muted mb-1" style={{ fontSize: '0.72rem' }}>
+                        Liquid volume only (excludes ice, garnishes &amp; pinches)
+                    </div>
+                )}
+
+                {isOverflow && (
+                    <div
+                        role="alert"
+                        className="small rounded px-2 py-1 mt-1 mb-2"
+                        style={{
+                            background: 'rgba(180, 42, 42, 0.2)',
+                            border: '1px solid rgba(244, 138, 138, 0.5)',
+                            color: '#f8b4b4',
+                            fontSize: '0.78rem',
+                        }}
+                    >
+                        Glass overflowing (+{overflowMl} ml over {bounds.capacity} ml capacity). Try a larger glass or reduce amounts.
+                    </div>
+                )}
+
                 {allParsed.length === 0 ? (
                     <p className="text-muted small mb-0">Add ingredients to watch each bottle pour and blend.</p>
-                ) : (
+                ) : showItemTags ? (
                     <div className="d-flex flex-wrap justify-content-center gap-1 mt-1">
                         {allParsed.map((item, idx) => (
                             <span className="ing-tag" key={idx}>
@@ -488,7 +667,7 @@ function CocktailGlass({
                             </span>
                         ))}
                     </div>
-                )}
+                ) : null}
             </div>
         </div>
     )

@@ -1,10 +1,11 @@
 :root {
+  color-scheme: dark;
   --bg: #0C0B0E;
   --surface: #171413;
   --surface-2: #241F1C;
-  --border: rgba(232, 220, 196, 0.14);
+  --border: rgba(232, 220, 196, 0.16);
   --text: #E8DCC4;
-  --text-muted: #9A8F80;
+  --text-muted: #B8AE9E;
   --accent: #C9A24B;
   --accent-hover: #D8B565;
   --accent-text: #110E0A;
@@ -42,17 +43,23 @@ h1, h2, .display-serif {
   letter-spacing: 0.3px;
 }
 
+/* Clear keyboard focus ring for Tab navigation */
+:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
 /* Fixed ambient radial glow driven by --drink-color */
 .ambient-glow {
   position: fixed;
-  inset: -20%;
+  inset: -18%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.42;
+  opacity: 0.68;
   background:
-    radial-gradient(circle at 20% 22%, color-mix(in srgb, var(--drink-color) 52%, transparent), transparent 46%),
-    radial-gradient(circle at 82% 76%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 45%);
-  filter: blur(55px);
+    radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--drink-color) 72%, transparent), transparent 56%),
+    radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--drink-color) 32%, transparent), transparent 52%);
+  filter: blur(72px);
   transition: background 0.65s ease, opacity 0.4s ease;
 }
 
@@ -61,7 +68,7 @@ h1, h2, .display-serif {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.035;
+  opacity: 0.03;
   background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
 }
@@ -69,6 +76,14 @@ h1, h2, .display-serif {
 .app-shell {
   position: relative;
   z-index: 1;
+}
+
+/* Desktop-only sticky preview (stacks cleanly on mobile < 992px) */
+@media (min-width: 992px) {
+  .sticky-desktop {
+    position: sticky;
+    top: 84px;
+  }
 }
 
 /* Glassmorphic Speakeasy Navbar & Footer */
@@ -117,7 +132,7 @@ h1, h2, .display-serif {
   color: var(--text-muted);
 }
 
-/* Surface, Card & Panel Styling */
+/* Surface, Card & Auto-fit Grid */
 .surface-panel {
   background: linear-gradient(165deg, color-mix(in srgb, var(--surface-2) 68%, transparent), var(--surface));
   border: 1px solid var(--border);
@@ -129,6 +144,12 @@ h1, h2, .display-serif {
   color: var(--text) !important;
 }
 
+.cocktail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 18px;
+}
+
 .card {
   --card-color: var(--accent);
   background: linear-gradient(165deg, color-mix(in srgb, var(--surface-2) 72%, transparent), var(--surface));
@@ -138,12 +159,35 @@ h1, h2, .display-serif {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
 }
 
+.card-clickable {
+  cursor: pointer;
+}
+
 .card:hover {
-  transform: scale(1.02) translateY(-3px);
+  transform: scale(1.015) translateY(-3px);
   border-color: color-mix(in srgb, var(--card-color) 82%, white 10%);
   box-shadow:
     0 14px 32px rgba(0, 0, 0, 0.45),
-    0 0 24px color-mix(in srgb, var(--card-color) 30%, transparent);
+    0 0 24px color-mix(in srgb, var(--card-color) 32%, transparent);
+}
+
+/* De-emphasized card CTA: ghost by default, solid brass on card hover */
+.card-view-btn {
+  color: var(--text-muted);
+  border: 1px solid rgba(232, 220, 196, 0.18);
+  background: transparent;
+  font-weight: 500;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.card:hover .card-view-btn,
+.card:focus-within .card-view-btn,
+.card-view-btn:hover,
+.card-view-btn:focus-visible {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 /* Staggered card entrance (transform + opacity only) */
@@ -214,8 +258,8 @@ h1, h2, .display-serif {
 }
 
 .btn-outline-danger {
-  color: #f08a8a;
-  border-color: rgba(240, 138, 138, 0.45);
+  color: #f49b9b;
+  border-color: rgba(244, 155, 155, 0.48);
 }
 
 .btn-outline-danger:hover {
@@ -252,7 +296,7 @@ h1, h2, .display-serif {
 
 .form-check-input {
   background-color: #121011;
-  border-color: rgba(232, 220, 196, 0.3);
+  border-color: rgba(232, 220, 196, 0.35);
 }
 
 .form-check-input:checked {
@@ -290,7 +334,7 @@ h1, h2, .display-serif {
   color: var(--text-muted) !important;
 }
 
-/* Refined desktop width & compact cocktail cards */
+/* Refined desktop width & cocktail media */
 .container {
   max-width: 1080px;
 }
@@ -298,29 +342,40 @@ h1, h2, .display-serif {
 .drink-media {
   position: relative;
   aspect-ratio: 16 / 10;
-  max-height: 150px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--card-color) 36%, #121010), #0e0c0d);
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--card-color) 32%, #121010), #0e0c0d);
 }
 
 .drink-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
-  transition: transform 0.35s ease;
+  filter: brightness(0.82) contrast(1.06) saturate(1.04);
+  transition: transform 0.35s ease, filter 0.25s ease;
 }
 
 .card:hover .drink-media img {
-  transform: scale(1.05);
+  transform: scale(1.04);
+  filter: brightness(0.92) contrast(1.06) saturate(1.06);
 }
 
 .drink-media::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(12, 11, 14, 0.72) 0%, transparent 52%);
+  background: linear-gradient(to top, rgba(12, 11, 14, 0.78) 0%, rgba(12, 11, 14, 0.2) 14%, transparent 26%);
   pointer-events: none;
+}
+
+.detail-drink-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 280px;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: brightness(0.86) contrast(1.05);
 }
 
 .drink-color-pill {
@@ -334,9 +389,9 @@ h1, h2, .display-serif {
   font-size: 0.68rem;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  background: rgba(12, 11, 14, 0.72);
+  background: rgba(12, 11, 14, 0.78);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 3px 9px;
   border-radius: 999px;
   color: var(--text);
@@ -351,7 +406,7 @@ h1, h2, .display-serif {
 }
 
 .ing-tag {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   padding: 2px 8px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--surface-2) 92%, transparent);
@@ -432,14 +487,14 @@ h1, h2, .display-serif {
 
 .glass-stage-glow {
   position: absolute;
-  width: 220px;
-  height: 220px;
+  width: 240px;
+  height: 240px;
   left: 50%;
   top: 44%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  filter: blur(36px);
-  opacity: 0.5;
+  filter: blur(40px);
+  opacity: 0.62;
   pointer-events: none;
   transition: background 0.5s ease;
 }
@@ -450,5 +505,21 @@ h1, h2, .display-serif {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .card-stagger {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .glass-wave-path,
+  .glass-bubble {
+    animation: none !important;
+  }
+
+  .card:hover,
+  .card:hover .drink-media img {
+    transform: none !important;
   }
 }

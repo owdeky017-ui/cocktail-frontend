@@ -104,8 +104,7 @@ function CocktailDetail() {
                             <img
                                 src={cocktail.image_url}
                                 alt={cocktail.name}
-                                className="img-fluid rounded-3 w-100"
-                                style={{ maxHeight: '260px', objectFit: 'cover' }}
+                                className="img-fluid rounded-3 detail-drink-img"
                             />
                         </div>
                     )}

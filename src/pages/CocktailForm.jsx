@@ -11,7 +11,10 @@ import CocktailGlass from '../components/CocktailGlass'
 import { parseRecipeText } from '../recipeParser'
 
 const UNITS = ['ml', 'oz', 'tsp', 'tbsp', 'dash', 'piece']
-const INGREDIENT_KINDS = ['base', 'liqueur', 'juice', 'syrup', 'bitter', 'garnish', 'other']
+const INGREDIENT_KINDS = [
+    'base', 'liqueur', 'sparkling', 'juice', 'syrup',
+    'bitter', 'seasoning', 'mixer', 'dairy', 'garnish', 'other',
+]
 
 function emptyRow() {
     return { ingredient_id: '', quantity: '', unit: 'ml' }
@@ -299,7 +302,7 @@ function CocktailForm() {
                         id="pasteRecipe"
                         className="form-control form-control-sm mb-2"
                         rows="5"
-                        placeholder={"Whiskey Smash\n2 oz Bourbon\n3/4 oz Lemon juice\n1/2 oz Syrup\nShake with ice and strain into a rocks glass."}
+                        placeholder={"Whiskey Smash\n2 oz Bourbon\n3/4 oz Lemon juice\n1/2 oz Simple Syrup\nShake with ice and strain into a rocks glass."}
                         value={pasteText}
                         onChange={(event) => setPasteText(event.target.value)}
                     />
@@ -496,7 +499,7 @@ function CocktailForm() {
                     </div>
                 </div>
 
-                <div className="col-lg-5" style={{ position: 'sticky', top: '84px' }}>
+                <div className="col-lg-5 sticky-desktop">
                     <CocktailGlass
                         items={previewItems}
                         glass={glass}
