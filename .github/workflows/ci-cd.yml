@@ -1,0 +1,660 @@
+PS D:\learning\NCI\Cloud Application Development\cocktail-cloud> git push origin main
+Enumerating objects: 6, done.
+Counting objects: 100% (6/6), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (5/5), 972 bytes | 486.00 KiB/s, done.
+Total 5 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+To https://github.com/owdeky017-ui/cocktail-backend.git
+   6531a8b..b8dd2c6  main -> main
+PS D:\learning\NCI\Cloud Application Development\cocktail-cloud> cd "D:\learning\NCI\Cloud Application Development\cocktail-cloud"
+PS D:\learning\NCI\Cloud Application Development\cocktail-cloud> .\.venv\Scripts\python.exe scripts/seed_cocktaildb.py --api-url https://cocktail-backend-zocv.onrender.com
+Created: Margarita (4 ingredients)
+Created: Mojito (5 ingredients)
+Created: Old Fashioned (4 ingredients)
+Created: Daiquiri (3 ingredients)
+Created: Whiskey Sour (5 ingredients)
+Created: Manhattan (6 ingredients)
+Created: Dry Martini (3 ingredients)
+Created: Moscow Mule (3 ingredients)
+Created: Aperol Spritz (3 ingredients)
+Created: Espresso Martini (3 ingredients)
+Created: Cosmopolitan (4 ingredients)
+Created: Paloma (2 ingredients)
+Done. Added 12 new cocktails to https://cocktail-backend-zocv.onrender.com.
+PS D:\learning\NCI\Cloud Application Development\cocktail-cloud>
+PS D:\learning\NCI\Cloud Application Development\cocktail-cloud> cd "D:\learning\NCI\Cloud Application Development\cocktail-frontend"
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> $env:E2E_BASE_URL = "https://cocktail-cloud.netlify.app"
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> npm run test:e2e
+
+> cocktail-frontend@0.0.0 test:e2e
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+  ✘  1 e2e\app.spec.js:3:1 › lists cocktails and filters by ingredient and category (30.1s)
+  ✘  2 e2e\app.spec.js:19:1 › saves cabinet ingredients and pre-fills suggestions (6.5s)
+  ✓  3 e2e\app.spec.js:34:1 › scales recipe amounts on the detail page (2.7s)
+  ✘  4 e2e\app.spec.js:45:1 › creates, edits, and deletes a cocktail end-to-end (30.1s)
+
+
+  1) e2e\app.spec.js:3:1 › lists cocktails and filters by ingredient and category ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByPlaceholder('Search by name or ingredient')
+
+
+       7 |
+       8 |     const search = page.getByPlaceholder('Search by name or ingredient')
+    >  9 |     await search.fill('Campari')
+         |                  ^
+      10 |     await expect(page.getByText('Negroni')).toBeVisible()
+      11 |     await expect(page.getByText('Gin Sour')).toHaveCount(0)
+      12 |
+        at D:\learning\NCI\Cloud Application Development\cocktail-frontend\e2e\app.spec.js:9:18
+
+    Error Context: test-results\app-lists-cocktails-and-filters-by-ingredient-and-category\error-context.md
+
+  2) e2e\app.spec.js:19:1 › saves cabinet ingredients and pre-fills suggestions ────────────────────
+
+    Error: expect(locator).toBeChecked() failed
+
+    Locator:  getByLabel('Gin', { exact: true })
+    Expected: checked
+    Received: unchecked
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeChecked" getByLabel('Gin', { exact: true }) with timeout 5000ms
+      - waiting for getByLabel('Gin', { exact: true })
+        11 × locator resolved to <input type="checkbox" id="ingredient-1" class="form-check-input"/>
+           - unexpected value "unchecked"
+
+
+      27 |
+      28 |     await expect(page).toHaveURL(/\/suggestions/)
+    > 29 |     await expect(page.getByLabel('Gin', { exact: true })).toBeChecked()
+         |                                                           ^
+      30 |     await expect(page.getByRole('cell', { name: 'Negroni' })).toBeVisible()
+      31 |     await expect(page.getByRole('cell', { name: '100%' }).first()).toBeVisible()
+      32 | })
+        at D:\learning\NCI\Cloud Application Development\cocktail-frontend\e2e\app.spec.js:29:59
+
+    Error Context: test-results\app-saves-cabinet-ingredients-and-pre-fills-suggestions\error-context.md
+
+  3) e2e\app.spec.js:45:1 › creates, edits, and deletes a cocktail end-to-end ──────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Name *')
+
+
+      47 |
+      48 |     await page.goto('/cocktails/new')
+    > 49 |     await page.getByLabel('Name *').fill(uniqueName)
+         |                                     ^
+      50 |     await page.getByLabel('Category').fill('Test')
+      51 |     await page.getByLabel('Glass').fill('Coupe')
+      52 |     await page.getByLabel('Instructions *').fill('Shake with ice and strain.')
+        at D:\learning\NCI\Cloud Application Development\cocktail-frontend\e2e\app.spec.js:49:37
+
+    Error Context: test-results\app-creates-edits-and-deletes-a-cocktail-end-to-end\error-context.md
+
+  3 failed
+    e2e\app.spec.js:3:1 › lists cocktails and filters by ingredient and category ───────────────────
+    e2e\app.spec.js:19:1 › saves cabinet ingredients and pre-fills suggestions ─────────────────────
+    e2e\app.spec.js:45:1 › creates, edits, and deletes a cocktail end-to-end ───────────────────────
+  1 passed (1.3m)
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> echo $env:NETLIFY_TOKEN
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> cd "D:\learning\NCI\Cloud Application Development\cocktail-frontend"
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> mkdir .github\workflows -Force | Out-Null
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> New-Item -ItemType File -Path ".github\workflows\ci-cd.yml" -Force
+
+
+    目录: D:\learning\NCI\Cloud Application Development\cocktail-frontend\.github\workflows
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----         2026/12/7     12:04              0 ci-cd.yml
+
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> code ".github\workflows\ci-cd.yml"
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> name: Frontend CI/CD
+name: : 无法将“name:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 1
++ name: Frontend CI/CD
++ ~~~~~
+    + CategoryInfo          : ObjectNotFound: (name::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> on:
+on: : 无法将“on:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，
+然后再试一次。
+所在位置 行:1 字符: 1
++ on:
++ ~~~
+    + CategoryInfo          : ObjectNotFound: (on::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>   push:
+push: : 无法将“push:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 3
++   push:
++   ~~~~~
+    + CategoryInfo          : ObjectNotFound: (push::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     branches:
+branches: : 无法将“branches:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确
+保路径正确，然后再试一次。
+所在位置 行:1 字符: 5
++     branches:
++     ~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (branches::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - main
+所在位置 行:1 字符: 8
++       - main
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - main
++         ~~~~
+表达式或语句中包含意外的标记“main”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>   pull_request:
+pull_request: : 无法将“pull_request:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路
+径，请确保路径正确，然后再试一次。
+所在位置 行:1 字符: 3
++   pull_request:
++   ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (pull_request::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     branches:
+branches: : 无法将“branches:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确
+保路径正确，然后再试一次。
+所在位置 行:1 字符: 5
++     branches:
++     ~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (branches::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - main
+所在位置 行:1 字符: 8
++       - main
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - main
++         ~~~~
+表达式或语句中包含意外的标记“main”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend> jobs:
+jobs: : 无法将“jobs:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 1
++ jobs:
++ ~~~~~
+    + CategoryInfo          : ObjectNotFound: (jobs::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>   ci:
+ci: : 无法将“ci:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，
+然后再试一次。
+所在位置 行:1 字符: 3
++   ci:
++   ~~~
+    + CategoryInfo          : ObjectNotFound: (ci::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     runs-on: ubuntu-latest
+runs-on: : 无法将“runs-on:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保
+路径正确，然后再试一次。
+所在位置 行:1 字符: 5
++     runs-on: ubuntu-latest
++     ~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (runs-on::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     steps:
+steps: : 无法将“steps:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径
+正确，然后再试一次。
+所在位置 行:1 字符: 5
++     steps:
++     ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (steps::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Checkout code
+所在位置 行:1 字符: 8
++       - name: Checkout code
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Checkout code
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         uses: actions/checkout@v4
+uses: : 无法将“uses:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         uses: actions/checkout@v4
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (uses::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Set up Node.js 22
+所在位置 行:1 字符: 8
++       - name: Set up Node.js 22
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Set up Node.js 22
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         uses: actions/setup-node@v4
+uses: : 无法将“uses:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         uses: actions/setup-node@v4
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (uses::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         with:
+with: : 无法将“with:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         with:
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (with::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           node-version: "22"
+node-version: : 无法将“node-version:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路
+径，请确保路径正确，然后再试一次。
+所在位置 行:1 字符: 11
++           node-version: "22"
++           ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (node-version::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           cache: "npm"
+cache: : 无法将“cache:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径
+正确，然后再试一次。
+所在位置 行:1 字符: 11
++           cache: "npm"
++           ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (cache::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Install dependencies
+所在位置 行:1 字符: 8
++       - name: Install dependencies
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Install dependencies
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         run: npm ci
+run: : 无法将“run:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         run: npm ci
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (run::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Run ESLint
+所在位置 行:1 字符: 8
++       - name: Run ESLint
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Run ESLint
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         run: npm run lint
+run: : 无法将“run:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         run: npm run lint
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (run::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Build production bundle
+所在位置 行:1 字符: 8
++       - name: Build production bundle
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Build production bundle
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         env:
+env: : 无法将“env:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         env:
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (env::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           VITE_API_URL: https://cocktail-backend-zocv.onrender.com
+VITE_API_URL: : 无法将“VITE_API_URL:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路
+径，请确保路径正确，然后再试一次。
+所在位置 行:1 字符: 11
++           VITE_API_URL: https://cocktail-backend-zocv.onrender.com
++           ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (VITE_API_URL::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         run: npm run build
+run: : 无法将“run:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         run: npm run build
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (run::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Upload dist artifact
+所在位置 行:1 字符: 8
++       - name: Upload dist artifact
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Upload dist artifact
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         uses: actions/upload-artifact@v4
+uses: : 无法将“uses:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         uses: actions/upload-artifact@v4
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (uses::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         with:
+with: : 无法将“with:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         with:
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (with::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           name: frontend-dist
+name: : 无法将“name:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 11
++           name: frontend-dist
++           ~~~~~
+    + CategoryInfo          : ObjectNotFound: (name::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           path: dist
+path: : 无法将“path:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 11
++           path: dist
++           ~~~~~
+    + CategoryInfo          : ObjectNotFound: (path::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>   deploy:
+deploy: : 无法将“deploy:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路
+径正确，然后再试一次。
+所在位置 行:1 字符: 3
++   deploy:
++   ~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (deploy::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     needs: ci
+needs: : 无法将“needs:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径
+正确，然后再试一次。
+所在位置 行:1 字符: 5
++     needs: ci
++     ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (needs::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+所在位置 行:1 字符: 37
++     if: github.event_name == 'push' && github.ref == 'refs/heads/main ...
++                                     ~~
+标记“&&”不是此版本中的有效语句分隔符。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     runs-on: ubuntu-latest
+runs-on: : 无法将“runs-on:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保
+路径正确，然后再试一次。
+所在位置 行:1 字符: 5
++     runs-on: ubuntu-latest
++     ~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (runs-on::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>     steps:
+steps: : 无法将“steps:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径
+正确，然后再试一次。
+所在位置 行:1 字符: 5
++     steps:
++     ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (steps::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Download dist artifact
+所在位置 行:1 字符: 8
++       - name: Download dist artifact
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Download dist artifact
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         uses: actions/download-artifact@v4
+uses: : 无法将“uses:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         uses: actions/download-artifact@v4
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (uses::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         with:
+with: : 无法将“with:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         with:
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (with::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           name: frontend-dist
+name: : 无法将“name:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 11
++           name: frontend-dist
++           ~~~~~
+    + CategoryInfo          : ObjectNotFound: (name::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           path: dist
+path: : 无法将“path:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 11
++           path: dist
++           ~~~~~
+    + CategoryInfo          : ObjectNotFound: (path::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Set up Node.js 22
+所在位置 行:1 字符: 8
++       - name: Set up Node.js 22
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Set up Node.js 22
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         uses: actions/setup-node@v4
+uses: : 无法将“uses:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         uses: actions/setup-node@v4
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (uses::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         with:
+with: : 无法将“with:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正
+确，然后再试一次。
+所在位置 行:1 字符: 9
++         with:
++         ~~~~~
+    + CategoryInfo          : ObjectNotFound: (with::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           node-version: "22"
+node-version: : 无法将“node-version:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路
+径，请确保路径正确，然后再试一次。
+所在位置 行:1 字符: 11
++           node-version: "22"
++           ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (node-version::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Deploy dist to Netlify Production
+所在位置 行:1 字符: 8
++       - name: Deploy dist to Netlify Production
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Deploy dist to Netlify Production
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         env:
+env: : 无法将“env:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         env:
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (env::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+所在位置 行:1 字符: 34
++           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
++                                  ~
+请在变量名称中使用 `{ 而不是 {。
+所在位置 行:1 字符: 63
++           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
++                                                               ~
+表达式或语句中包含意外的标记“}”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : OpenBraceNeedsToBeBackTickedInVariableName
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+所在位置 行:1 字符: 31
++           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
++                               ~
+请在变量名称中使用 `{ 而不是 {。
+所在位置 行:1 字符: 57
++           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
++                                                         ~
+表达式或语句中包含意外的标记“}”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : OpenBraceNeedsToBeBackTickedInVariableName
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         run: npx --yes netlify-cli deploy --prod --dir=dist
+run: : 无法将“run:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         run: npx --yes netlify-cli deploy --prod --dir=dist
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (run::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>       - name: Live frontend smoke check
+所在位置 行:1 字符: 8
++       - name: Live frontend smoke check
++        ~
+一元运算符“-”后面缺少表达式。
+所在位置 行:1 字符: 9
++       - name: Live frontend smoke check
++         ~~~~~
+表达式或语句中包含意外的标记“name:”。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterOperator
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>         run: |
+>>           curl -fsS https://cocktail-cloud.netlify.app | grep -q "/assets/"
+run: : 无法将“run:”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确
+，然后再试一次。
+所在位置 行:1 字符: 9
++         run: |
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (run::String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\learning\NCI\Cloud Application Development\cocktail-frontend>           echo "Frontend production bundle verified."
